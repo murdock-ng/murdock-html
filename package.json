@@ -14,7 +14,6 @@
     "react-collapse": "^5.1.1",
     "react-dom": "^18.2.0",
     "react-router-dom": "^5.2.0",
-    "react-social-login": "^3.4.15",
     "react-use-websocket": "^4.2.0"
   },
   "scripts": {

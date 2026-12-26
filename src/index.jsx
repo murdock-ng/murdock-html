@@ -30,6 +30,7 @@ import './custom.css';
 import './custom.scss';
 
 import Murdock from './Murdock';
+import { takeGithubLoginCode } from './githubLogin';
 
 const root = createRoot(document.getElementById('root'));
-root.render(<Murdock />);
+root.render(<Murdock loginCode={takeGithubLoginCode()} />);

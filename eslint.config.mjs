@@ -1,10 +1,12 @@
 import reactHooks from 'eslint-plugin-react-hooks';
 
 const browserGlobals = [
-    'Blob', 'URL', 'URLSearchParams', 'WebSocket', 'clearTimeout', 'console', 'crypto', 'document',
-    'localStorage', 'navigator', 'sessionStorage', 'setTimeout', 'window',
+    'URL', 'URLSearchParams', 'console', 'document', 'localStorage', 'sessionStorage', 'setTimeout', 'window',
 ];
-const testGlobals = ['afterAll', 'afterEach', 'beforeAll', 'beforeEach', 'describe', 'expect', 'test', 'vi'];
+const testGlobals = [
+    'CloseEvent', 'Event', 'MessageEvent',
+    'afterAll', 'afterEach', 'beforeAll', 'beforeEach', 'describe', 'expect', 'test', 'vi',
+];
 const readonly = names => Object.fromEntries(names.map(name => [name, 'readonly']));
 
 export default [

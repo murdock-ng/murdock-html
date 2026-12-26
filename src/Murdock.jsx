@@ -32,6 +32,7 @@ import {
 
 import axios from 'axios';
 import GithubUserButton from './GithubUserButton';
+import { fetchGithubUser } from './githubLogin';
 
 import {
     defaultLoginUser,
@@ -73,7 +74,7 @@ const MurdockNavBar = (props) => {
                         </li>
                     </ul>
                     <div className="d-flex align-items-center">
-                        <GithubUserButton user={props.user} role={role} onLoginSuccess={props.onLoginSuccess} onLoginFailure={props.onLoginFailure} onLogout={props.onLogout} />
+                        <GithubUserButton user={props.user} role={role} onLogout={props.onLogout} />
                     </div>
                 </div>
             </div>
@@ -81,27 +82,11 @@ const MurdockNavBar = (props) => {
     );
 }
 
-const Murdock = () => {
+const Murdock = (props) => {
+    const { loginCode } = props;
     const [ user, setUser ] = useState(getUserFromStorage());
     const [ userPermissions, setUserPermissions ] = useState("unknown");
     const [ alerts, setAlerts ] = useState([]);
-
-    const onLoginSuccess = (response) => {
-        const loggedUser = {
-            login: response.profile.name,
-            avatarUrl: response.profile.profilePicURL,
-            token: response.token.accessToken,
-            expiresAt: response.token.expiresAt,
-        }
-        storeUserToStorage(loggedUser);
-        fetchUserPermissions(loggedUser);
-    }
-
-    const onLoginFailure = (error) => {
-        console.error(error);
-        setUserPermissions("no");
-        setUser(defaultLoginUser);
-    }
 
     const onLogout = () => {
         removeUserFromStorage(user);
@@ -111,7 +96,7 @@ const Murdock = () => {
 
     const fetchUserPermissions =  useCallback(
         (loggedUser) => {
-            if (loggedUser === "anonymous") {
+            if (loggedUser.login === defaultLoginUser.login) {
                 setUserPermissions("no");
                 setUser(defaultLoginUser);
                 return;
@@ -154,9 +139,26 @@ const Murdock = () => {
         }
     }, [user, userPermissions, fetchUserPermissions])
 
+    useEffect(() => {
+        if (!loginCode) {
+            return;
+        }
+
+        fetchGithubUser(loginCode)
+        .then(loggedUser => {
+            storeUserToStorage(loggedUser);
+            fetchUserPermissions(loggedUser);
+        })
+        .catch(error => {
+            console.error(error);
+            setUserPermissions("no");
+            setUser(defaultLoginUser);
+        });
+    }, [loginCode, fetchUserPermissions])
+
     return (
       <Router>
-          <MurdockNavBar user={user} userPermissions={userPermissions} onLoginSuccess={onLoginSuccess} onLoginFailure={onLoginFailure} onLogout={onLogout} />
+          <MurdockNavBar user={user} userPermissions={userPermissions} onLogout={onLogout} />
           <div className="container">
           <div className="position-fixed bottom-0 end-0 p-3" style={{zIndex:11}}>
           {
