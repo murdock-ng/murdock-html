@@ -21,11 +21,10 @@
  * Author: Alexandre Abadie <alexandre.abadie@inria.fr>
  */
 
-export const nightliesRootUrl = process.env.REACT_APP_NIGHTLIES_ROOT_URL;
-export const murdockHttpBaseUrl = process.env.REACT_APP_MURDOCK_HTTP_BASE_URL;
-export const murdockWsUrl = process.env.REACT_APP_MURDOCK_WS_URL;
+export const murdockHttpBaseUrl = import.meta.env.REACT_APP_MURDOCK_HTTP_BASE_URL;
+export const murdockWsUrl = import.meta.env.REACT_APP_MURDOCK_WS_URL;
 
-export const itemsDisplayedStep = parseInt(process.env.REACT_APP_ITEM_DISPLAYED_STEP);
+export const itemsDisplayedStep = parseInt(import.meta.env.REACT_APP_ITEM_DISPLAYED_STEP);
 
 export const cardColor = {
     "errored": "danger",
@@ -41,14 +40,6 @@ export const cardIcon = {
     "queued": (<i className="bi-inbox"></i>),
     "running": (<span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>),
     "stopped": (<i className="bi-dash-circle-fill"></i>),
-};
-
-export const jobColor = {
-    "errored": "danger",
-    "passed": "success",
-    "queued": "dark",
-    "running": "dark",
-    "stopped": "secondary",
 };
 
 export const linkColor = {

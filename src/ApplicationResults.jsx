@@ -1,14 +1,14 @@
 import axios from "axios";
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams, useHistory } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 
 import { murdockHttpBaseUrl } from './constants';
 import { Result } from './Result';
 
 const ApplicationResults = (props) => {
     const { uid, application } = useParams();
-    const history = useHistory();
+    const navigate = useNavigate();
     const [ applicationData, setApplicationData ] = useState(null);
     const [ filter, setFilter ] = useState("");
     const [ failuresFilter, setFailuresFilter ] = useState("");
@@ -39,7 +39,7 @@ const ApplicationResults = (props) => {
 
     return (
         <>
-            <button className="btn btn-outline-primary m-1" type="button" onClick={history.goBack}>
+            <button className="btn btn-outline-primary m-1" type="button" onClick={() => navigate(-1)}>
                 <i className="bi-chevron-left me-1"></i>{`Back to job ${props.type}`}
             </button>
             <div className="card m-1">

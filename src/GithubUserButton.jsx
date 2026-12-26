@@ -1,6 +1,4 @@
-import { murdockHttpBaseUrl } from './constants';
-import SocialLogin from "./SocialLogin";
-
+import { startGithubLogin } from './githubLogin';
 
 const GithubUserButton = (props) => {
     const roleTooltip = (props.role === "Maintainer") ? (
@@ -11,18 +9,9 @@ const GithubUserButton = (props) => {
 
     return (
         (props.user.login === "anonymous") ? (
-        <SocialLogin
-            provider="github"
-            appId={process.env.REACT_APP_MURDOCK_GITHUP_APP_CLIENT_ID}
-            gatekeeper={`${murdockHttpBaseUrl}/github`}
-            redirect={window.location.href}
-            autoCleanUri={true}
-            onLoginSuccess={props.onLoginSuccess}
-            onLoginFailure={props.onLoginFailure}
-            scope={"read:user"}
-        >
-        <i className="bi-github me-1"></i>Login with GitHub
-        </SocialLogin>
+        <button className="btn btn-outline-primary" onClick={startGithubLogin}>
+            <i className="bi-github me-1"></i>Login with GitHub
+        </button>
         ) : (
             <>
             <div className="dropdown">

@@ -24,14 +24,15 @@
 import { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import {
     BrowserRouter as Router,
-    Switch,
+    Routes,
     Route,
     Link,
     useLocation
-  } from 'react-router-dom';
+  } from 'react-router';
 
 import axios from 'axios';
 import GithubUserButton from './GithubUserButton';
+import { fetchGithubUser } from './githubLogin';
 
 import {
     defaultLoginUser,
@@ -56,7 +57,7 @@ const MurdockNavBar = (props) => {
     return (
         <nav className="navbar navbar-expand-lg sticky-top shadow navbar-dark bg-dark">
             <div className="container-fluid">
-                <a className="navbar-brand" href={`https://github.com/${process.env.REACT_APP_GITHUB_REPO}`} target="_blank" rel="noopener noreferrer"><i className="bi-github me-1"></i>{process.env.REACT_APP_GITHUB_REPO}</a>
+                <a className="navbar-brand" href={`https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}`} target="_blank" rel="noopener noreferrer"><i className="bi-github me-1"></i>{import.meta.env.REACT_APP_GITHUB_REPO}</a>
                 <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span className="navbar-toggler-icon"></span>
                 </button>
@@ -66,14 +67,14 @@ const MurdockNavBar = (props) => {
                             <Link to="/" className={location.pathname === "/" ? "nav-link active": "nav-link"}>Dashboard</Link>
                         </li>
                         <li className="nav-item">
-                            <a className="nav-link" href={`${process.env.REACT_APP_MURDOCK_HTTP_BASE_URL}/api`} target="_blank" rel="noopener noreferrer">API <i className="bi-box-arrow-up-right"></i></a>
+                            <a className="nav-link" href={`${import.meta.env.REACT_APP_MURDOCK_HTTP_BASE_URL}/api`} target="_blank" rel="noopener noreferrer">API <i className="bi-box-arrow-up-right"></i></a>
                         </li>
                         <li className="nav-item">
-                            <a className="nav-link" href={`${process.env.REACT_APP_PRIVACY_URL}`} target="_blank" rel="noopener noreferrer">Privacy Policy <i className="bi-box-arrow-up-right"></i></a>
+                            <a className="nav-link" href={`${import.meta.env.REACT_APP_PRIVACY_URL}`} target="_blank" rel="noopener noreferrer">Privacy Policy <i className="bi-box-arrow-up-right"></i></a>
                         </li>
                     </ul>
                     <div className="d-flex align-items-center">
-                        <GithubUserButton user={props.user} role={role} onLoginSuccess={props.onLoginSuccess} onLoginFailure={props.onLoginFailure} onLogout={props.onLogout} />
+                        <GithubUserButton user={props.user} role={role} onLogout={props.onLogout} />
                     </div>
                 </div>
             </div>
@@ -81,27 +82,11 @@ const MurdockNavBar = (props) => {
     );
 }
 
-const Murdock = () => {
+const Murdock = (props) => {
+    const { loginCode } = props;
     const [ user, setUser ] = useState(getUserFromStorage());
     const [ userPermissions, setUserPermissions ] = useState("unknown");
     const [ alerts, setAlerts ] = useState([]);
-
-    const onLoginSuccess = (response) => {
-        const loggedUser = {
-            login: response.profile.name,
-            avatarUrl: response.profile.profilePicURL,
-            token: response.token.accessToken,
-            expiresAt: response.token.expiresAt,
-        }
-        storeUserToStorage(loggedUser);
-        fetchUserPermissions(loggedUser);
-    }
-
-    const onLoginFailure = (error) => {
-        console.error(error);
-        setUserPermissions("no");
-        setUser(defaultLoginUser);
-    }
 
     const onLogout = () => {
         removeUserFromStorage(user);
@@ -111,14 +96,14 @@ const Murdock = () => {
 
     const fetchUserPermissions =  useCallback(
         (loggedUser) => {
-            if (loggedUser === "anonymous") {
+            if (loggedUser.login === defaultLoginUser.login) {
                 setUserPermissions("no");
                 setUser(defaultLoginUser);
                 return;
             }
 
             axios.get(
-              `https://api.github.com/repos/${process.env.REACT_APP_GITHUB_REPO}`,
+              `https://api.github.com/repos/${import.meta.env.REACT_APP_GITHUB_REPO}`,
               { headers: {Authorization: `token ${loggedUser.token}`}},
             )
             .then(res => {
@@ -154,9 +139,26 @@ const Murdock = () => {
         }
     }, [user, userPermissions, fetchUserPermissions])
 
+    useEffect(() => {
+        if (!loginCode) {
+            return;
+        }
+
+        fetchGithubUser(loginCode)
+        .then(loggedUser => {
+            storeUserToStorage(loggedUser);
+            fetchUserPermissions(loggedUser);
+        })
+        .catch(error => {
+            console.error(error);
+            setUserPermissions("no");
+            setUser(defaultLoginUser);
+        });
+    }, [loginCode, fetchUserPermissions])
+
     return (
       <Router>
-          <MurdockNavBar user={user} userPermissions={userPermissions} onLoginSuccess={onLoginSuccess} onLoginFailure={onLoginFailure} onLogout={onLogout} />
+          <MurdockNavBar user={user} userPermissions={userPermissions} onLogout={onLogout} />
           <div className="container">
           <div className="position-fixed bottom-0 end-0 p-3" style={{zIndex:11}}>
           {
@@ -170,21 +172,16 @@ const Murdock = () => {
           }
           </div>
           <Suspense fallback={<div className="container"><LoadingSpinner /></div>}>
-              <Switch>
-                  <Route exact path="/details/branch/:branch" render={() => <JobBranch user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/branch/:branch/:tab" render={() => <JobBranch user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/tag/:tag" render={() => <JobTag user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/tag/:tag/:tab" render={() => <JobTag user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/commit/:commit" render={() => <JobCommit user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/commit/:commit/:tab" render={() => <JobCommit user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/pr/:prnum" render={() => <JobPr user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/pr/:prnum/:tab" render={() => <JobPr user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/:uid" render={() => <JobUid user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/:uid/:tab" render={() => <JobUid user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/:uid/builds/:application" render={() => <ApplicationResults type="builds" />} />
-                  <Route exact path="/details/:uid/tests/:application" render={() => <ApplicationResults type="tests" />} />
-                  <Route path="/" render={() => <JobList user={user} userPermissions={userPermissions} notify={notify} />} />
-              </Switch>
+              <Routes>
+                  <Route path="/details/branch/:branch/:tab?" element={<JobBranch user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/tag/:tag/:tab?" element={<JobTag user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/commit/:commit/:tab?" element={<JobCommit user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/pr/:prnum/:tab?" element={<JobPr user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/:uid/:tab?" element={<JobUid user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/:uid/builds/:application" element={<ApplicationResults type="builds" />} />
+                  <Route path="/details/:uid/tests/:application" element={<ApplicationResults type="tests" />} />
+                  <Route path="*" element={<JobList user={user} userPermissions={userPermissions} notify={notify} />} />
+              </Routes>
           </Suspense>
           </div>
       </Router>

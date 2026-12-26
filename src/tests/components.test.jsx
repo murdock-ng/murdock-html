@@ -21,16 +21,31 @@
  * Author: Alexandre Abadie <alexandre.abadie@inria.fr>
  */
 
-import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { fireEvent, render, screen } from '@testing-library/react'
+import { DateCol, LoadingSpinner, RuntimeCol, ShowMore } from '../components'
 
-import 'bootstrap/dist/css/bootstrap.css';
-import 'bootstrap-icons/font/bootstrap-icons.css';
-import 'bootstrap/dist/js/bootstrap.bundle.min';
-import './custom.css';
-import './custom.scss';
+test('loading spinner', async () => {
+    render(<LoadingSpinner />);
+    expect(screen.getByText('Loading...')).toBeDefined();
+})
 
-import Murdock from './Murdock';
+let value = 0;
 
-const root = createRoot(document.getElementById('root'));
-root.render(<Murdock />);
+test('show more button', async () => {
+    const callback = () => { value = 42; };
+    render(<ShowMore onclick={callback} />);
+    expect(await screen.findByText('Show more')).toBeDefined();
+    fireEvent.click(await screen.findByText('Show more'))
+    expect(value).toBe(42);
+})
+
+test('date column', async () => {
+    const date = new Date(123456000);
+    render(<DateCol date={date} />);
+    expect(screen.getByText(`${date.toLocaleString()}`)).toBeDefined();
+})
+
+test('runtime column', async () => {
+    render(<RuntimeCol runtime="42.3" />);
+    expect(screen.getByText("42.3")).toBeDefined();
+})

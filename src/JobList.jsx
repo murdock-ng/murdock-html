@@ -22,7 +22,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import useWebSocket from 'react-use-websocket';
 import axios from 'axios';
 
@@ -140,7 +140,7 @@ const defaultQueryParams = {
 
 const JobList = (props) => {
     const location = useLocation();
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const [ jobsFetched, setJobsFetched ] = useState(false);
     const [ shouldFetch, setShouldFetch ] = useState(true);
@@ -350,13 +350,13 @@ const JobList = (props) => {
     const displayMore = () => {
         let params = Object.assign({}, queryParams);
         params.limit = parseInt(params.limit) + itemsDisplayedStep
-        history.push(`/${queryParamsToUrl(params)}`)
+        navigate(`/${queryParamsToUrl(params)}`)
     }
 
     const updateJobType = (type) => {
         let params = Object.assign({}, queryParams);
         params.type = type
-        history.push(`/${queryParamsToUrl(params)}`)
+        navigate(`/${queryParamsToUrl(params)}`)
     }
 
     const updateJobStates = (state) => {
@@ -366,13 +366,13 @@ const JobList = (props) => {
         } else {
             params.states.push(state);
         }
-        history.push(`/${queryParamsToUrl(params)}`)
+        navigate(`/${queryParamsToUrl(params)}`)
     }
 
     const updatePrStates = (state) => {
         let params = Object.assign({}, queryParams);
         params.prstates[state] = !params.prstates[state]
-        history.push(`/${queryParamsToUrl(params)}`)
+        navigate(`/${queryParamsToUrl(params)}`)
     }
 
     const prNumberChanged = (event) => {
@@ -407,7 +407,7 @@ const JobList = (props) => {
 
     const keyUp = (event) => {
         if (event.key === 'Enter') {
-            history.push(`/${queryParamsToUrl(queryParams)}`)
+            navigate(`/${queryParamsToUrl(queryParams)}`)
         }
     }
 

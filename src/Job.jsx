@@ -3,7 +3,7 @@ import moment from 'moment';
 
 import useWebSocket from 'react-use-websocket';
 import { useState, useEffect, useCallback } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { murdockHttpBaseUrl, murdockWsUrl, cardColor, cardIcon, linkColor, textColor, stateBadge } from './constants';
 import { LoadingSpinner } from './components';
@@ -16,7 +16,7 @@ import { preciseDuration } from './utils';
 
 const JobTitle = (props) => {
 
-    const history = useHistory();
+    const navigate = useNavigate();
     const isMergeQueue = props.job.ref && props.job.ref.startsWith("refs/") && props.job.ref.split("/").slice(2,3).join("/") === "gh-readonly-queue";
 
     const refRepr = () => {
@@ -80,7 +80,7 @@ const JobTitle = (props) => {
         )
         .then(res => {
             props.notify(props.job.uid, "info", `Job ${res.data.uid.substring(0, 7)} ${jobContext} started`);
-            history.push(`/details/${res.data.uid}`);
+            navigate(`/details/${res.data.uid}`);
         })
         .catch(error => {
             props.notify(props.job.uid, "danger", `Failed to restart job ${props.job.uid.substring(0, 7)} ${jobContext}`)
@@ -94,11 +94,11 @@ const JobTitle = (props) => {
         titleUrl = props.job.prinfo.url;
     } else if (isMergeQueue) {
         const target_branch = props.job.ref.split("/").slice(3, 4)[0];
-        titleUrl = `https://github.com/${process.env.REACT_APP_GITHUB_REPO}/queue/${target_branch}`;
+        titleUrl = `https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/queue/${target_branch}`;
     } else if (props.job.ref && props.job.ref.startsWith("refs/")) {
-        titleUrl = `https://github.com/${process.env.REACT_APP_GITHUB_REPO}/tree/${props.job.ref.split("/")[2]}`;
+        titleUrl = `https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/tree/${props.job.ref.split("/")[2]}`;
     } else {
-        titleUrl = `https://github.com/${process.env.REACT_APP_GITHUB_REPO}/commit/${props.job.commit.sha}`;
+        titleUrl = `https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/commit/${props.job.commit.sha}`;
     }
 
     return (
@@ -231,18 +231,12 @@ const JobInfo = (props) => {
 
     const commitMsgLines = props.job.commit.message.split("\n");
 
-    const linkifyCommitMsg = (msg) => {
-        const issues = msg.match(/#\d+/g);
-        if (issues) {
-            for (let idx = 0; idx < issues.length; idx++) {
-                const link = `<a href="https://github.com/${process.env.REACT_APP_GITHUB_REPO}/issues/${issues[idx].replace('#', '')}" target="_blank" rel="noreferrer noopener">${issues[idx]}</a>`;
-                msg = msg.replace(issues[idx], link);
-            }
-            return <span dangerouslySetInnerHTML={{ __html: msg }} />;
-        }
-
-        return msg;
-    };
+    // The separators of the split, "#<issue number>", are kept
+    const linkifyCommitMsg = (msg) => msg.split(/(#\d+)/).map((part, index) => (
+        /^#\d+$/.test(part) ? (
+            <a key={index} href={`https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/issues/${part.substring(1)}`} target="_blank" rel="noreferrer noopener">{part}</a>
+        ) : part
+    ));
 
     let runtime = <div className="col col-md-2"></div>;
     if (props.job.state === "running" && props.status && props.status.eta) {
@@ -295,7 +289,7 @@ const JobInfo = (props) => {
 }
 
 const Job = (props) => {
-    let history = useHistory();
+    const navigate = useNavigate();
 
     const [ fetched, setFetched ] = useState(false);
     const [ job, setJob ] = useState(null);
@@ -455,7 +449,7 @@ const Job = (props) => {
         }
 
         /* Fetch job if current job doesn't match the url */
-        if (job.uid !== props.url && !(props.url.startsWith("branch/") || props.url.startsWith("pr/") || props.url.startsWith("tag/"))) {
+        if (job.uid !== props.url && !["branch/", "commit/", "pr/", "tag/"].some(prefix => props.url.startsWith(prefix))) {
             fetchJob();
             return;
         }
@@ -477,7 +471,7 @@ const Job = (props) => {
         const jobInfo = (job.prinfo) ? `PR #${job.prinfo.number}` : refRepr()
         document.title = `Murdock - ${jobInfo} - ${job.commit.sha.slice(0, 7)}`;
 
-        let favicon_href = "/favicon.png";
+        let favicon_href = "/favicon.ico";
         if (job.state === "passed") {
             favicon_href = "/passed.png";
             document.title += " - Passed";
@@ -513,7 +507,7 @@ const Job = (props) => {
     }, [
         buildFailures, builds, fetchBuildFailures, fetchBuilds, fetchJob,
         fetchStats, fetchTestFailures, fetchTests, fetched, job, stats,
-        testFailures, tests, history, jobStatus, props.tab, props.url, refRepr
+        testFailures, tests, jobStatus, props.tab, props.url, refRepr
     ]);
 
     const buildsTabAvailable = (
@@ -568,41 +562,41 @@ const Job = (props) => {
                     <ul className="nav nav-tabs">
                         {buildsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "builds") ? "active" : ""}`} id="builds-tab" data-bs-toggle="tab" data-bs-target="#builds" type="button" role="tab" aria-controls="builds" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/builds`)}}>
+                            <button className={`nav-link ${(activePanel === "builds") ? "active" : ""}`} id="builds-tab" data-bs-toggle="tab" data-bs-target="#builds" type="button" role="tab" aria-controls="builds" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/builds`)}}>
                                 <i className={`bi-${hasFailedBuilds ? "x text-danger": "check text-success"} me-1`}></i>Builds
                             </button>
                         </li>
                         )}
                         {testsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "tests") ? "active" : ""}`} id="tests-tab" data-bs-toggle="tab" data-bs-target="#tests" type="button" role="tab" aria-controls="tests" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/tests`)}}>
+                            <button className={`nav-link ${(activePanel === "tests") ? "active" : ""}`} id="tests-tab" data-bs-toggle="tab" data-bs-target="#tests" type="button" role="tab" aria-controls="tests" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/tests`)}}>
                             <i className={`bi-${hasFailedTests ? "x text-danger": "check text-success"} me-1`}></i>Tests
                             </button>
                         </li>
                         )}
                         {(job.state !== "queued") &&
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "output") ? "active" : ""}`} id="output-tab" data-bs-toggle="tab" data-bs-target="#output" type="button" role="tab" aria-controls="output" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/output`)}}>
+                            <button className={`nav-link ${(activePanel === "output") ? "active" : ""}`} id="output-tab" data-bs-toggle="tab" data-bs-target="#output" type="button" role="tab" aria-controls="output" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/output`)}}>
                                 <i className="bi-file-text-fill text-dark me-1"></i>Output
                             </button>
                         </li>}
                         {artifactsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "artifacts") ? "active" : ""}`} id="artifacts-tab" data-bs-toggle="tab" data-bs-target="#artifacts" type="button" role="tab" aria-controls="artifacts" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/artifacts`)}}>
+                            <button className={`nav-link ${(activePanel === "artifacts") ? "active" : ""}`} id="artifacts-tab" data-bs-toggle="tab" data-bs-target="#artifacts" type="button" role="tab" aria-controls="artifacts" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/artifacts`)}}>
                                 <i className="bi-files text-dark me-1"></i>Artifacts
                             </button>
                         </li>
                         )}
                         {detailsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "details") ? "active" : ""}`} id="details-tab" data-bs-toggle="tab" data-bs-target="#details" type="button" role="tab" aria-controls="details" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/details`)}}>
+                            <button className={`nav-link ${(activePanel === "details") ? "active" : ""}`} id="details-tab" data-bs-toggle="tab" data-bs-target="#details" type="button" role="tab" aria-controls="details" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/details`)}}>
                                 <i className="bi-info-circle text-dark me-1"></i>Details
                             </button>
                         </li>
                         )}
                         {statsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "stats") ? "active" : ""}`} id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab" aria-controls="stats" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/stats`)}}>
+                            <button className={`nav-link ${(activePanel === "stats") ? "active" : ""}`} id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab" aria-controls="stats" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/stats`)}}>
                                 <i className={`bi-bar-chart-line text-dark me-1`}></i>Stats
                             </button>
                         </li>

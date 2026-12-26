@@ -21,25 +21,15 @@
  * Author: Alexandre Abadie <alexandre.abadie@inria.fr>
  */
 
-import { render, screen } from '@testing-library/react';
-import React from 'react';
-import Murdock from '../Murdock';
+import { createRoot } from 'react-dom/client';
 
-test('murdock main page', async () => {
-    render(<Murdock />);
-    await screen.findByText("Loading...");
-    expect(await screen.findByText("Dashboard")).toBeDefined();
-    expect(await screen.findByText((content, element) => {
-        return (
-            element.className === "nav-link active" &&
-            content === "Dashboard"
-        );
-    })).toBeDefined();
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import 'bootstrap/dist/js/bootstrap.bundle.min';
+import './custom.css';
+import './custom.scss';
 
-    expect(await screen.findByText((content, element) => {
-        return (
-            element.className === "nav-link" &&
-            content === "API"
-        );
-    })).toBeDefined();
-});
+import Murdock from './Murdock';
+import { takeGithubLoginCode } from './githubLogin';
+
+const root = createRoot(document.getElementById('root'));
+root.render(<Murdock loginCode={takeGithubLoginCode()} />);
