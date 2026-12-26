@@ -94,11 +94,11 @@ const JobTitle = (props) => {
         titleUrl = props.job.prinfo.url;
     } else if (isMergeQueue) {
         const target_branch = props.job.ref.split("/").slice(3, 4)[0];
-        titleUrl = `https://github.com/${process.env.REACT_APP_GITHUB_REPO}/queue/${target_branch}`;
+        titleUrl = `https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/queue/${target_branch}`;
     } else if (props.job.ref && props.job.ref.startsWith("refs/")) {
-        titleUrl = `https://github.com/${process.env.REACT_APP_GITHUB_REPO}/tree/${props.job.ref.split("/")[2]}`;
+        titleUrl = `https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/tree/${props.job.ref.split("/")[2]}`;
     } else {
-        titleUrl = `https://github.com/${process.env.REACT_APP_GITHUB_REPO}/commit/${props.job.commit.sha}`;
+        titleUrl = `https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/commit/${props.job.commit.sha}`;
     }
 
     return (
@@ -235,7 +235,7 @@ const JobInfo = (props) => {
         const issues = msg.match(/#\d+/g);
         if (issues) {
             for (let idx = 0; idx < issues.length; idx++) {
-                const link = `<a href="https://github.com/${process.env.REACT_APP_GITHUB_REPO}/issues/${issues[idx].replace('#', '')}" target="_blank" rel="noreferrer noopener">${issues[idx]}</a>`;
+                const link = `<a href="https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/issues/${issues[idx].replace('#', '')}" target="_blank" rel="noreferrer noopener">${issues[idx]}</a>`;
                 msg = msg.replace(issues[idx], link);
             }
             return <span dangerouslySetInnerHTML={{ __html: msg }} />;

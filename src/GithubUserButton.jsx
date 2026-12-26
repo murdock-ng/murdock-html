@@ -13,7 +13,7 @@ const GithubUserButton = (props) => {
         (props.user.login === "anonymous") ? (
         <SocialLogin
             provider="github"
-            appId={process.env.REACT_APP_MURDOCK_GITHUP_APP_CLIENT_ID}
+            appId={import.meta.env.REACT_APP_MURDOCK_GITHUP_APP_CLIENT_ID}
             gatekeeper={`${murdockHttpBaseUrl}/github`}
             redirect={window.location.href}
             autoCleanUri={true}

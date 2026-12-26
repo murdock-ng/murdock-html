@@ -56,7 +56,7 @@ const MurdockNavBar = (props) => {
     return (
         <nav className="navbar navbar-expand-lg sticky-top shadow navbar-dark bg-dark">
             <div className="container-fluid">
-                <a className="navbar-brand" href={`https://github.com/${process.env.REACT_APP_GITHUB_REPO}`} target="_blank" rel="noopener noreferrer"><i className="bi-github me-1"></i>{process.env.REACT_APP_GITHUB_REPO}</a>
+                <a className="navbar-brand" href={`https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}`} target="_blank" rel="noopener noreferrer"><i className="bi-github me-1"></i>{import.meta.env.REACT_APP_GITHUB_REPO}</a>
                 <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span className="navbar-toggler-icon"></span>
                 </button>
@@ -66,10 +66,10 @@ const MurdockNavBar = (props) => {
                             <Link to="/" className={location.pathname === "/" ? "nav-link active": "nav-link"}>Dashboard</Link>
                         </li>
                         <li className="nav-item">
-                            <a className="nav-link" href={`${process.env.REACT_APP_MURDOCK_HTTP_BASE_URL}/api`} target="_blank" rel="noopener noreferrer">API <i className="bi-box-arrow-up-right"></i></a>
+                            <a className="nav-link" href={`${import.meta.env.REACT_APP_MURDOCK_HTTP_BASE_URL}/api`} target="_blank" rel="noopener noreferrer">API <i className="bi-box-arrow-up-right"></i></a>
                         </li>
                         <li className="nav-item">
-                            <a className="nav-link" href={`${process.env.REACT_APP_PRIVACY_URL}`} target="_blank" rel="noopener noreferrer">Privacy Policy <i className="bi-box-arrow-up-right"></i></a>
+                            <a className="nav-link" href={`${import.meta.env.REACT_APP_PRIVACY_URL}`} target="_blank" rel="noopener noreferrer">Privacy Policy <i className="bi-box-arrow-up-right"></i></a>
                         </li>
                     </ul>
                     <div className="d-flex align-items-center">
@@ -118,7 +118,7 @@ const Murdock = () => {
             }
 
             axios.get(
-              `https://api.github.com/repos/${process.env.REACT_APP_GITHUB_REPO}`,
+              `https://api.github.com/repos/${import.meta.env.REACT_APP_GITHUB_REPO}`,
               { headers: {Authorization: `token ${loggedUser.token}`}},
             )
             .then(res => {

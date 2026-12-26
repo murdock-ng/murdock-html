@@ -21,10 +21,10 @@
  * Author: Alexandre Abadie <alexandre.abadie@inria.fr>
  */
 
-export const murdockHttpBaseUrl = process.env.REACT_APP_MURDOCK_HTTP_BASE_URL;
-export const murdockWsUrl = process.env.REACT_APP_MURDOCK_WS_URL;
+export const murdockHttpBaseUrl = import.meta.env.REACT_APP_MURDOCK_HTTP_BASE_URL;
+export const murdockWsUrl = import.meta.env.REACT_APP_MURDOCK_WS_URL;
 
-export const itemsDisplayedStep = parseInt(process.env.REACT_APP_ITEM_DISPLAYED_STEP);
+export const itemsDisplayedStep = parseInt(import.meta.env.REACT_APP_ITEM_DISPLAYED_STEP);
 
 export const cardColor = {
     "errored": "danger",
