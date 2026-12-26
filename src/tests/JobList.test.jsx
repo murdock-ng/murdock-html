@@ -44,7 +44,7 @@ test('the jobs are displayed with their state', async () => {
     expect(rows[2]).toHaveTextContent('12m 34s');
     expect(rows[4]).toHaveTextContent('main @ cpu/test: add a driver');
     expect(within(rows[2]).getByRole('link', { name: '1111111' })).toHaveAttribute('href', '/details/1111111aaaaaaa');
-    expect(document.title).toBe('Murdock - Dashboard');
+    await waitFor(() => expect(document.title).toBe('Murdock - Dashboard'));
     expect(requests[0]).toEqual({ limit: '1', states: allStates });
 });
 

@@ -2,6 +2,9 @@
   "name": "murdock-html",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.22.0"
+  },
   "dependencies": {
     "@popperjs/core": "^2.11.6",
     "axios": "^0.27.2",
@@ -9,10 +12,10 @@
     "bootstrap-icons": "^1.9.1",
     "bootswatch": "5.2.0",
     "moment": "^2.29.4",
-    "react": "^18.2.0",
+    "react": "^19.3.1",
     "react-collapse": "^5.1.1",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^5.2.0",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
     "react-use-websocket": "^4.2.0"
   },
   "scripts": {

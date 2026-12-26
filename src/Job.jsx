@@ -3,7 +3,7 @@ import moment from 'moment';
 
 import useWebSocket from 'react-use-websocket';
 import { useState, useEffect, useCallback } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { murdockHttpBaseUrl, murdockWsUrl, cardColor, cardIcon, linkColor, textColor, stateBadge } from './constants';
 import { LoadingSpinner } from './components';
@@ -16,7 +16,7 @@ import { preciseDuration } from './utils';
 
 const JobTitle = (props) => {
 
-    const history = useHistory();
+    const navigate = useNavigate();
     const isMergeQueue = props.job.ref && props.job.ref.startsWith("refs/") && props.job.ref.split("/").slice(2,3).join("/") === "gh-readonly-queue";
 
     const refRepr = () => {
@@ -80,7 +80,7 @@ const JobTitle = (props) => {
         )
         .then(res => {
             props.notify(props.job.uid, "info", `Job ${res.data.uid.substring(0, 7)} ${jobContext} started`);
-            history.push(`/details/${res.data.uid}`);
+            navigate(`/details/${res.data.uid}`);
         })
         .catch(error => {
             props.notify(props.job.uid, "danger", `Failed to restart job ${props.job.uid.substring(0, 7)} ${jobContext}`)
@@ -295,7 +295,7 @@ const JobInfo = (props) => {
 }
 
 const Job = (props) => {
-    let history = useHistory();
+    const navigate = useNavigate();
 
     const [ fetched, setFetched ] = useState(false);
     const [ job, setJob ] = useState(null);
@@ -513,7 +513,7 @@ const Job = (props) => {
     }, [
         buildFailures, builds, fetchBuildFailures, fetchBuilds, fetchJob,
         fetchStats, fetchTestFailures, fetchTests, fetched, job, stats,
-        testFailures, tests, history, jobStatus, props.tab, props.url, refRepr
+        testFailures, tests, jobStatus, props.tab, props.url, refRepr
     ]);
 
     const buildsTabAvailable = (
@@ -568,41 +568,41 @@ const Job = (props) => {
                     <ul className="nav nav-tabs">
                         {buildsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "builds") ? "active" : ""}`} id="builds-tab" data-bs-toggle="tab" data-bs-target="#builds" type="button" role="tab" aria-controls="builds" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/builds`)}}>
+                            <button className={`nav-link ${(activePanel === "builds") ? "active" : ""}`} id="builds-tab" data-bs-toggle="tab" data-bs-target="#builds" type="button" role="tab" aria-controls="builds" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/builds`)}}>
                                 <i className={`bi-${hasFailedBuilds ? "x text-danger": "check text-success"} me-1`}></i>Builds
                             </button>
                         </li>
                         )}
                         {testsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "tests") ? "active" : ""}`} id="tests-tab" data-bs-toggle="tab" data-bs-target="#tests" type="button" role="tab" aria-controls="tests" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/tests`)}}>
+                            <button className={`nav-link ${(activePanel === "tests") ? "active" : ""}`} id="tests-tab" data-bs-toggle="tab" data-bs-target="#tests" type="button" role="tab" aria-controls="tests" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/tests`)}}>
                             <i className={`bi-${hasFailedTests ? "x text-danger": "check text-success"} me-1`}></i>Tests
                             </button>
                         </li>
                         )}
                         {(job.state !== "queued") &&
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "output") ? "active" : ""}`} id="output-tab" data-bs-toggle="tab" data-bs-target="#output" type="button" role="tab" aria-controls="output" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/output`)}}>
+                            <button className={`nav-link ${(activePanel === "output") ? "active" : ""}`} id="output-tab" data-bs-toggle="tab" data-bs-target="#output" type="button" role="tab" aria-controls="output" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/output`)}}>
                                 <i className="bi-file-text-fill text-dark me-1"></i>Output
                             </button>
                         </li>}
                         {artifactsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "artifacts") ? "active" : ""}`} id="artifacts-tab" data-bs-toggle="tab" data-bs-target="#artifacts" type="button" role="tab" aria-controls="artifacts" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/artifacts`)}}>
+                            <button className={`nav-link ${(activePanel === "artifacts") ? "active" : ""}`} id="artifacts-tab" data-bs-toggle="tab" data-bs-target="#artifacts" type="button" role="tab" aria-controls="artifacts" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/artifacts`)}}>
                                 <i className="bi-files text-dark me-1"></i>Artifacts
                             </button>
                         </li>
                         )}
                         {detailsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "details") ? "active" : ""}`} id="details-tab" data-bs-toggle="tab" data-bs-target="#details" type="button" role="tab" aria-controls="details" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/details`)}}>
+                            <button className={`nav-link ${(activePanel === "details") ? "active" : ""}`} id="details-tab" data-bs-toggle="tab" data-bs-target="#details" type="button" role="tab" aria-controls="details" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/details`)}}>
                                 <i className="bi-info-circle text-dark me-1"></i>Details
                             </button>
                         </li>
                         )}
                         {statsTabAvailable && (
                         <li className="nav-item">
-                            <button className={`nav-link ${(activePanel === "stats") ? "active" : ""}`} id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab" aria-controls="stats" aria-selected="false" onClick={() => {history.push(`/details/${props.url}/stats`)}}>
+                            <button className={`nav-link ${(activePanel === "stats") ? "active" : ""}`} id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab" aria-controls="stats" aria-selected="false" onClick={() => {navigate(`/details/${props.url}/stats`)}}>
                                 <i className={`bi-bar-chart-line text-dark me-1`}></i>Stats
                             </button>
                         </li>

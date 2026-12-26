@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import Murdock from '../Murdock';
@@ -13,7 +13,7 @@ test.each(['builds', 'tests'])('the %s of an application are displayed', async (
     window.history.replaceState(null, '', `/details/${job.uid}/${type}/tests:unittests`);
     render(<Murdock />);
     expect(await screen.findByText(`Failed ${type} (1/2)`)).toBeInTheDocument();
-    expect(document.title).toBe(`Murdock - tests/unittests ${type}`);
+    await waitFor(() => expect(document.title).toBe(`Murdock - tests/unittests ${type}`));
     expect(screen.getAllByRole('cell').map(cell => cell.textContent)).toEqual(['15.00', '10.00', '20.00', '30.00']);
     expect(screen.getAllByText('nrf52840dk:gnu')).toHaveLength(2);
     await userEvent.type(screen.getByPlaceholderText(`Filter ${type}`), 'native');

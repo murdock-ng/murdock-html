@@ -11,7 +11,7 @@ import { sendMessage } from './websocket';
 let requests = [];
 
 const serveJob = (path, data, results = {}) => server.use(
-    http.get(`/job/${path}`, () => {
+    http.get(new RegExp(`/job/${path}$`), () => {
         requests.push(path);
         return HttpResponse.json(data);
     }),
@@ -40,7 +40,7 @@ test('a job is displayed with its builds', async () => {
     expect(title).toHaveAttribute('href', job.prinfo.url);
     expect(screen.getByText('Area: cpu')).toBeInTheDocument();
     expect(screen.getByText('12m 34s')).toBeInTheDocument();
-    expect(document.title).toBe('Murdock - PR #12 - 0123456 - Passed');
+    await waitFor(() => expect(document.title).toBe('Murdock - PR #12 - 0123456 - Passed'));
     await waitFor(() => expect(panel('builds')).toHaveClass('active'));
     const application = within(panel('builds')).getByRole('link');
     expect(application).toHaveAttribute('href', `/details/${job.uid}/builds/examples:basic:hello-world`);
@@ -50,6 +50,7 @@ test('a job is displayed with its builds', async () => {
 test.each([
     ['pr/12', job, 'PR #12: cpu/test: add a driver'],
     ['branch/main', branchJob, 'main @ cpu/test: add a driver'],
+    ['branch/feature%2Ftest%231', { ...branchJob, ref: 'refs/heads/feature/test#1' }, 'feature/test#1 @ cpu/test: add a driver'],
     ['tag/v1.0', { ...branchJob, ref: 'refs/tags/v1.0' }, 'v1.0 @ cpu/test: add a driver'],
 ])('the last job is displayed with the address %s', async (path, data, title) => {
     serveJob(path, data);
@@ -93,7 +94,7 @@ test('the failed builds are displayed with their output', async () => {
     server.use(http.get(`/results/${failedJob.uid}/output/builds/tests/unittests/:file`, ({ params }) => HttpResponse.text(`output of ${params.file}`)));
     openPage(`/details/${failedJob.uid}`);
     expect(await screen.findByText('Failed builds (2/2)')).toBeInTheDocument();
-    expect(document.title).toBe('Murdock - PR #12 - 0123456 - Failed');
+    await waitFor(() => expect(document.title).toBe('Murdock - PR #12 - 0123456 - Failed'));
     await userEvent.type(screen.getByPlaceholderText('Filter failed builds'), 'nrf52');
     expect(screen.queryByText('samr21-xpro:gnu')).toBeNull();
     await userEvent.click(screen.getByTitle('Show output'));

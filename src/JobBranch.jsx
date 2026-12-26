@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 
 import Job from './Job';
 
@@ -6,7 +6,7 @@ const JobBranch = (props) => {
     const { branch, tab } = useParams();
 
     return (
-        <Job tab={tab} url={`branch/${branch}`} {...props} />
+        <Job tab={tab} url={`branch/${encodeURIComponent(branch)}`} {...props} />
     );
 };
 

@@ -24,11 +24,11 @@
 import { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import {
     BrowserRouter as Router,
-    Switch,
+    Routes,
     Route,
     Link,
     useLocation
-  } from 'react-router-dom';
+  } from 'react-router';
 
 import axios from 'axios';
 import GithubUserButton from './GithubUserButton';
@@ -172,21 +172,16 @@ const Murdock = (props) => {
           }
           </div>
           <Suspense fallback={<div className="container"><LoadingSpinner /></div>}>
-              <Switch>
-                  <Route exact path="/details/branch/:branch" render={() => <JobBranch user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/branch/:branch/:tab" render={() => <JobBranch user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/tag/:tag" render={() => <JobTag user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/tag/:tag/:tab" render={() => <JobTag user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/commit/:commit" render={() => <JobCommit user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/commit/:commit/:tab" render={() => <JobCommit user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/pr/:prnum" render={() => <JobPr user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/pr/:prnum/:tab" render={() => <JobPr user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/:uid" render={() => <JobUid user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/:uid/:tab" render={() => <JobUid user={user} userPermissions={userPermissions} notify={notify} />} />
-                  <Route exact path="/details/:uid/builds/:application" render={() => <ApplicationResults type="builds" />} />
-                  <Route exact path="/details/:uid/tests/:application" render={() => <ApplicationResults type="tests" />} />
-                  <Route path="/" render={() => <JobList user={user} userPermissions={userPermissions} notify={notify} />} />
-              </Switch>
+              <Routes>
+                  <Route path="/details/branch/:branch/:tab?" element={<JobBranch user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/tag/:tag/:tab?" element={<JobTag user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/commit/:commit/:tab?" element={<JobCommit user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/pr/:prnum/:tab?" element={<JobPr user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/:uid/:tab?" element={<JobUid user={user} userPermissions={userPermissions} notify={notify} />} />
+                  <Route path="/details/:uid/builds/:application" element={<ApplicationResults type="builds" />} />
+                  <Route path="/details/:uid/tests/:application" element={<ApplicationResults type="tests" />} />
+                  <Route path="*" element={<JobList user={user} userPermissions={userPermissions} notify={notify} />} />
+              </Routes>
           </Suspense>
           </div>
       </Router>
