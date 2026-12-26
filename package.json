@@ -17,7 +17,6 @@
     "react-scripts": "^5.0.1",
     "react-social-login": "^3.4.15",
     "react-use-websocket": "^4.2.0",
-    "react-websocket": "^2.1.0",
     "sass": "^1.54.5"
   },
   "scripts": {
@@ -49,8 +48,6 @@
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^13.3.0",
     "@testing-library/user-event": "^14.4.3",
-    "jest-websocket-mock": "^2.4.0",
-    "mock-socket": "^9.1.5",
     "msw": "^0.45.0"
   }
 }

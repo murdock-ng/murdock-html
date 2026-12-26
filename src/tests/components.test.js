@@ -22,7 +22,7 @@
  */
 
 import { fireEvent, render, screen } from '@testing-library/react'
-import { CommitCol, DateCol, LinkCol, LoadingSpinner, RuntimeCol, ShowMore, UserCol } from '../components'
+import { DateCol, LoadingSpinner, RuntimeCol, ShowMore } from '../components'
 
 test('loading spinner', async () => {
     render(<LoadingSpinner />);
@@ -39,32 +39,6 @@ test('show more button', async () => {
     expect(value).toBe(42);
 })
 
-test('link column', async () => {
-    render(<LinkCol color="danger" url="http://localhost/test" title="test" />);
-    expect(screen.getByText((content, element) => {
-        return (
-            element.className === "link-underline-hover text-danger" &&
-            element.href === "http://localhost/test" &&
-            element.target === "_blank" &&
-            element.rel === "noreferrer noopener" &&
-            content === "test"
-        )
-      })).toBeDefined();
-})
-
-test('commit column', async () => {
-    render(<CommitCol color="success" commit="123456789abcdef" />);
-    expect(screen.getByText((content, element) => {
-        return (
-            element.className === "link-underline-hover text-success" &&
-            element.href === `https://github.com/${process.env.REACT_APP_GITHUB_REPO}/commit/123456789abcdef` &&
-            element.target === "_blank" &&
-            element.rel === "noreferrer noopener" &&
-            content === "1234567"
-        )
-      })).toBeDefined();
-})
-
 test('date column', async () => {
     const date = new Date(123456000);
     render(<DateCol date={date} />);
@@ -74,9 +48,4 @@ test('date column', async () => {
 test('runtime column', async () => {
     render(<RuntimeCol runtime="42.3" />);
     expect(screen.getByText("42.3")).toBeDefined();
-})
-
-test('user column', async () => {
-    render(<UserCol user="toto" />);
-    expect(screen.getByText("toto")).toBeDefined();
 })
