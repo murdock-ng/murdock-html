@@ -10,6 +10,9 @@ $danger:$riot-red;
 $light: #ffffff;
 $dark: #212121;
 
+// Cosmo has square corners by default
+$enable-rounded: true;
+
 @import "bootswatch/dist/cosmo/variables";
 @import "bootstrap/scss/bootstrap";
 @import "bootswatch/dist/cosmo/bootswatch";
