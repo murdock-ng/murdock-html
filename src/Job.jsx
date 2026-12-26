@@ -231,18 +231,12 @@ const JobInfo = (props) => {
 
     const commitMsgLines = props.job.commit.message.split("\n");
 
-    const linkifyCommitMsg = (msg) => {
-        const issues = msg.match(/#\d+/g);
-        if (issues) {
-            for (let idx = 0; idx < issues.length; idx++) {
-                const link = `<a href="https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/issues/${issues[idx].replace('#', '')}" target="_blank" rel="noreferrer noopener">${issues[idx]}</a>`;
-                msg = msg.replace(issues[idx], link);
-            }
-            return <span dangerouslySetInnerHTML={{ __html: msg }} />;
-        }
-
-        return msg;
-    };
+    // The separators of the split, "#<issue number>", are kept
+    const linkifyCommitMsg = (msg) => msg.split(/(#\d+)/).map((part, index) => (
+        /^#\d+$/.test(part) ? (
+            <a key={index} href={`https://github.com/${import.meta.env.REACT_APP_GITHUB_REPO}/issues/${part.substring(1)}`} target="_blank" rel="noreferrer noopener">{part}</a>
+        ) : part
+    ));
 
     let runtime = <div className="col col-md-2"></div>;
     if (props.job.state === "running" && props.status && props.status.eta) {

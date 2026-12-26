@@ -143,3 +143,14 @@ test('the issues are links in the commit message', async () => {
     expect(link).toHaveAttribute('href', 'https://github.com/RIOT-OS/RIOT/issues/42');
     expect(link.closest('div')).toHaveTextContent('It fixes #42 and #43.');
 });
+
+test('the commit message is not used as HTML', async () => {
+    const message = 'cpu/test: <b>fix</b> #42\n\nSee #42 <img src="x" />';
+    serveJob(job.uid, { ...job, commit: { ...job.commit, message: message } });
+    openPage(`/details/${job.uid}`);
+    const links = await screen.findAllByRole('link', { name: '#42' });
+    expect(links).toHaveLength(2);
+    expect(links[0].parentElement).toHaveTextContent('cpu/test: <b>fix</b> #42');
+    expect(links[1].parentElement).toHaveTextContent('See #42 <img src="x" />');
+    expect(screen.queryByRole('img')).toBeNull();
+});
