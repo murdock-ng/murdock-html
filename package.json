@@ -7,16 +7,16 @@
   },
   "dependencies": {
     "@popperjs/core": "^2.11.8",
-    "axios": "^0.27.2",
+    "axios": "^1.23.0",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2",
     "bootswatch": "^5.3.8",
-    "moment": "^2.29.4",
+    "moment": "^2.31.0",
     "react": "^19.3.1",
     "react-collapse": "^5.1.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5",
-    "react-use-websocket": "^4.2.0"
+    "react-use-websocket": "^4.13.0"
   },
   "scripts": {
     "start": "vite",
