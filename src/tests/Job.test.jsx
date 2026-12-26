@@ -52,6 +52,7 @@ test.each([
     ['branch/main', branchJob, 'main @ cpu/test: add a driver'],
     ['branch/feature%2Ftest%231', { ...branchJob, ref: 'refs/heads/feature/test#1' }, 'feature/test#1 @ cpu/test: add a driver'],
     ['tag/v1.0', { ...branchJob, ref: 'refs/tags/v1.0' }, 'v1.0 @ cpu/test: add a driver'],
+    [`commit/${job.commit.sha}`, job, 'PR #12: cpu/test: add a driver'],
 ])('the last job is displayed with the address %s', async (path, data, title) => {
     serveJob(path, data);
     openPage(`/details/${path}`);
@@ -59,6 +60,7 @@ test.each([
     await userEvent.click(screen.getByRole('tab', { name: 'Details' }));
     expect(window.location.pathname).toBe(`/details/${path}/details`);
     await waitFor(() => expect(panel('details')).toHaveClass('active'));
+    expect(requests).toEqual([path]);
 });
 
 test('the tabs change the address and do not load the job again', async () => {
