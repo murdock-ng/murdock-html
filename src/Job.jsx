@@ -471,7 +471,7 @@ const Job = (props) => {
         const jobInfo = (job.prinfo) ? `PR #${job.prinfo.number}` : refRepr()
         document.title = `Murdock - ${jobInfo} - ${job.commit.sha.slice(0, 7)}`;
 
-        let favicon_href = "/favicon.png";
+        let favicon_href = "/favicon.ico";
         if (job.state === "passed") {
             favicon_href = "/passed.png";
             document.title += " - Passed";

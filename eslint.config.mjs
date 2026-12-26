@@ -4,7 +4,7 @@ const browserGlobals = [
     'URL', 'URLSearchParams', 'console', 'document', 'localStorage', 'sessionStorage', 'setTimeout', 'window',
 ];
 const testGlobals = [
-    'CloseEvent', 'Event', 'MessageEvent',
+    'CloseEvent', 'DOMParser', 'Event', 'MessageEvent',
     'afterAll', 'afterEach', 'beforeAll', 'beforeEach', 'describe', 'expect', 'test', 'vi',
 ];
 const readonly = names => Object.fromEntries(names.map(name => [name, 'readonly']));
